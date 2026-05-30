@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Kodaily</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  /* ===== LIGHT (default) ===== */
+  :root {
+    --bg: #eef3f8;
+    --bg-elevated: #ffffff;
+    --bg-card: #ffffff;
+    --border: #dce4ec;
+    --border-bright: #c3d0db;
+    --text: #15212e;
+    --text-dim: #5f6f7e;
+    --text-muted: #97a4b0;
+    --accent: #0ea5e9;
+    --accent-rgb: 14,165,233;
+    --accent-dim: #0284c7;
+    --gold: #0d9488;
+    --gold-rgb: 13,148,136;
+    --gold-bright: #14b8a6;
+    --success: #059669;
+    --shadow: rgba(20,40,60,0.10);
+    --done-text: #ffffff;
+  }
+  /* ===== DARK ===== */
+  :root[data-theme="dark"] {
+    --bg: #0b1622;
+    --bg-elevated: #111f2e;
+    --bg-card: #14222f;
+    --border: #233340;
+    --border-bright: #33485a;
+    --text: #eaf2f8;
+    --text-dim: #8696a5;
+    --text-muted: #586773;
+    --accent: #38bdf8;
+    --accent-rgb: 56,189,248;
+    --accent-dim: #0ea5e9;
+    --gold: #2dd4bf;
+    --gold-rgb: 45,212,191;
+    --gold-bright: #5eead4;
+    --success: #34d399;
+    --shadow: rgba(0,0,0,0.45);
+    --done-text: #052e2a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    min-height: 100vh;
+    overscroll-behavior: none;
+  }
+  body {
+    background-image:
+      radial-gradient(ellipse 120% 55% at 50% -8%, rgba(var(--accent-rgb),0.16) 0%, rgba(var(--gold-rgb),0.06) 34%, transparent 64%);
+    background-attachment: fixed;
+    padding-bottom: 40px;
+    transition: background-color 0.3s, color 0.3s;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    padding: 26px 20px 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+  .brand {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 38px;
+    letter-spacing: 0.05em;
+    line-height: 0.86;
+    color: var(--text);
+  }
+  .brand .ily { color: var(--accent); }
+  .brand-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.26em;
+    color: var(--text-muted);
+    display: block;
+    margin-top: 6px;
+  }
+  .header-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; }
+  .greeting {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent-dim);
+  }
+  .date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    margin-top: 3px;
+  }
+  .theme-toggle {
+    margin-top: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    box-shadow: 0 1px 4px var(--shadow);
+  }
+
+  /* ===== CONTAINER ===== */
+  .container { padding: 14px 18px; max-width: 600px; margin: 0 auto; }
+
+  /* ===== WORD CARD ===== */
+  .why-card {
+    background: linear-gradient(135deg, rgba(var(--accent-rgb),0.12), rgba(var(--gold-rgb),0.06));
+    border: 1px solid var(--border-bright);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    cursor: pointer;
+    position: relative;
+    transition: border-color 0.2s;
+    box-shadow: 0 2px 10px var(--shadow);
+  }
+  .why-card:active { border-color: var(--accent); }
+  .why-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.24em;
+    color: var(--accent-dim);
+    margin-bottom: 9px;
+  }
+  .why-text {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.65;
+  }
+  .why-text.empty {
+    color: var(--text-muted);
+    font-weight: 400;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px;
+  }
+  .why-edit { position: absolute; top: 16px; right: 16px; font-size: 11px; color: var(--text-muted); }
+
+  /* ===== STREAK ===== */
+  .streak-wrap { text-align: center; padding: 10px 0 18px; }
+  .streak-flame { font-size: 28px; line-height: 1; }
+  .streak-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 92px;
+    line-height: 0.85;
+    color: var(--text);
+    margin-top: 2px;
+  }
+  .streak-num .unit { font-size: 26px; color: var(--text-dim); letter-spacing: 0.05em; }
+  .streak-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    color: var(--text-dim);
+    margin-top: 6px;
+  }
+  .streak-sub { display: flex; justify-content: center; gap: 0; margin-top: 18px; }
+  .streak-sub .item { flex: 1; max-width: 130px; }
+  .streak-sub .item + .item { border-left: 1px solid var(--border); }
+  .streak-sub .num { font-family: 'Bebas Neue', sans-serif; font-size: 30px; color: var(--text); line-height: 1; }
+  .streak-sub .lbl { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.15em; color: var(--text-dim); margin-top: 4px; }
+
+  /* ===== CHECK-IN BUTTON ===== */
+  .checkin-btn {
+    width: 100%;
+    padding: 24px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+    color: #fff;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 30px;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(var(--accent-rgb),0.30);
+    transition: transform 0.12s, box-shadow 0.2s, background 0.3s;
+    margin: 6px 0 24px;
+  }
+  .checkin-btn:active { transform: scale(0.98); }
+  .checkin-btn.done {
+    background: linear-gradient(135deg, var(--gold), var(--gold-bright));
+    color: var(--done-text);
+    box-shadow: 0 10px 30px rgba(var(--gold-rgb),0.30);
+  }
+  .checkin-btn .sub {
+    display: block;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    margin-top: 7px;
+    font-weight: 500;
+    opacity: 0.92;
+  }
+
+  /* ===== BENCH GAUGE ===== */
+  .bench-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+    box-shadow: 0 2px 10px var(--shadow);
+  }
+  .bench-card:active { border-color: var(--border-bright); }
+  .bench-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .bench-title { font-family: 'Bebas Neue', sans-serif; font-size: 19px; letter-spacing: 0.08em; display: flex; align-items: center; gap: 8px; }
+  .bench-title::before { content: ''; width: 4px; height: 18px; background: var(--accent); display: inline-block; border-radius: 2px; }
+  .bench-1rm { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-dim); }
+  .bench-1rm b { color: var(--accent); font-size: 16px; }
+  .bench-bar { height: 12px; background: var(--bg); border-radius: 6px; overflow: hidden; margin: 14px 0 9px; border: 1px solid var(--border); }
+  .bench-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent-dim), var(--accent), var(--gold)); border-radius: 6px; transition: width 0.7s ease; }
+  .bench-foot { display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+  .bench-foot .cur { color: var(--accent-dim); }
+  .bench-foot .rem { color: var(--gold); }
+  .bench-empty { font-family: 'Noto Sans JP', sans-serif; font-size: 13px; color: var(--text-muted); text-align: center; padding: 6px 0 2px; }
+
+  /* ===== BENCH SPARKLINE ===== */
+  .bench-spark { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .spark-svg-wrap { width: 100%; }
+  .spark-label { display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.05em; margin-top: 8px; }
+  .spark-label .hi { color: var(--gold); }
+  .spark-label .gain { color: var(--accent-dim); }
+  .spark-empty { font-family: 'Noto Sans JP', sans-serif; font-size: 12px; color: var(--text-muted); text-align: center; padding: 10px 0 2px; }
+
+  /* ===== CALENDAR ===== */
+  .cal-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; box-shadow: 0 2px 10px var(--shadow); }
+  .cal-title { font-family: 'Bebas Neue', sans-serif; font-size: 16px; letter-spacing: 0.1em; color: var(--text-dim); margin-bottom: 14px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; }
+  .cal-dot { aspect-ratio: 1; border-radius: 7px; background: var(--bg); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-muted); }
+  .cal-dot.done { background: linear-gradient(135deg, var(--accent), var(--gold)); border-color: transparent; color: #fff; font-weight: 700; }
+  .cal-dot.today { border-color: var(--accent); border-width: 2px; }
+
+  /* ===== MODAL ===== */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); display: none; align-items: flex-end; z-index: 300; }
+  .modal-overlay.show { display: flex; }
+  .modal { background: var(--bg-elevated); border-top: 1px solid var(--border-bright); border-radius: 18px 18px 0 0; padding: 24px 20px 32px; width: 100%; max-width: 600px; margin: 0 auto; box-shadow: 0 -8px 40px var(--shadow); }
+  .modal-title { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 0.08em; margin-bottom: 14px; }
+  .m-lbl { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.1em; color: var(--text-dim); margin-bottom: 6px; }
+  .modal-input, .modal-textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 14px; border-radius: 8px; font-family: inherit; font-size: 16px; margin-bottom: 14px; -webkit-appearance: none; appearance: none; }
+  .modal-input:focus, .modal-textarea:focus { outline: none; border-color: var(--accent); }
+  .modal-textarea { resize: none; line-height: 1.6; }
+  .modal-row { display: flex; gap: 12px; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 4px; }
+  .btn { flex: 1; padding: 14px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text); border-radius: 8px; font-family: 'Noto Sans JP', sans-serif; font-weight: 500; font-size: 14px; cursor: pointer; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+
+  /* ===== TOAST ===== */
+  .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(120px); background: var(--bg-elevated); border: 1px solid var(--border-bright); color: var(--text); padding: 13px 22px; border-radius: 30px; font-size: 14px; z-index: 400; transition: transform 0.3s, opacity 0.3s; box-shadow: 0 8px 30px var(--shadow); opacity: 0; white-space: nowrap; }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  ::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="brand">
+    KODA<span class="ily">ILY</span>
+    <span class="brand-sub">毎朝、つづける</span>
+  </div>
+  <div class="header-right">
+    <div class="greeting" id="greeting">おはよう</div>
+    <div class="date" id="date">—</div>
+    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="テーマ切替">◐</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="why-card" onclick="editWhy()">
+    <div class="why-label">今日の一言 / TODAY'S WORD</div>
+    <div class="why-text" id="whyText">—</div>
+    <div class="why-edit">✎</div>
+  </div>
+
+  <div class="streak-wrap">
+    <div class="streak-flame" id="streakFlame">🔥</div>
+    <div class="streak-num"><span id="streakNum">0</span><span class="unit"> 日連続</span></div>
+    <div class="streak-label" id="streakLabel">START YOUR STREAK</div>
+    <div class="streak-sub">
+      <div class="item"><div class="num" id="weekNum">0</div><div class="lbl">今週</div></div>
+      <div class="item"><div class="num" id="totalNum">0</div><div class="lbl">通算</div></div>
+    </div>
+  </div>
+
+  <button class="checkin-btn" id="checkinBtn" onclick="toggleToday()">
+    今日のトレ、完了
+    <span class="sub" id="checkinSub">タップして今日を記録</span>
+  </button>
+
+  <div class="bench-card" onclick="editBench()">
+    <div class="bench-head">
+      <div class="bench-title">BENCH 100KG</div>
+      <div class="bench-1rm" id="benchRm">—</div>
+    </div>
+    <div class="bench-bar"><div class="bench-bar-fill" id="benchBar" style="width:0%"></div></div>
+    <div class="bench-foot" id="benchFoot" style="display:none;">
+      <span class="cur" id="benchPct">0%</span>
+      <span class="rem" id="benchRem">あと —kg</span>
+    </div>
+    <div class="bench-empty" id="benchEmpty">タップして、今あげられるベンチを設定 →</div>
+    <div class="bench-spark" id="benchSparkWrap" style="display:none;">
+      <div class="spark-svg-wrap" id="benchSpark"></div>
+      <div class="spark-label">
+        <span class="hi" id="sparkHi"></span>
+        <span class="gain" id="sparkGain"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="cal-card">
+    <div class="cal-title">LAST 4 WEEKS / 直近4週間</div>
+    <div class="cal-grid" id="calGrid"></div>
+  </div>
+
+</div>
+
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalBody"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ MOTIVATION PHRASES (毎朝ランダム日替わり) ============
+const PHRASES = [
+  '今日も来たね。それだけで十分えらい。',
+  '続けてる人だけが見える景色がある。',
+  '昨日の自分を、ちょっとだけ超えていけ。',
+  'やる気は、動き出してから付いてくる。',
+  '今日の1回が、100kgに1mm近づく。',
+  '小さな積み重ねが、でかい体をつくる。',
+  '朝の自分が、今日1日の主導権を握る。',
+  '迷ったら、とりあえずバーを握れ。',
+  '休んでもいい。やめなければ続いてる。',
+  '鏡より、記録が真実を教えてくれる。',
+  '今日の汗は、未来の自信になる。',
+  '「めんどくさい」を5秒で黙らせろ。',
+  '重さは裏切らない。やった分だけ返ってくる。',
+  '朝飯前のひと汗が、今日を変える。',
+  '続けた日数は、誰にも奪えない。',
+  'なりたい自分は、毎朝つくられる。',
+  '完璧じゃなくていい。今日もやればいい。',
+  'ベンチ100kgは、今日の一歩の先にある。',
+  '三日坊主を、何回でもやり直せばいい。',
+  '体は正直だ。やるほど応えてくれる。',
+  '行くか迷う時点で、行ったほうがいい。',
+  'きつい日こそ、伸びてる証拠。',
+  '続けるコツは、頑張りすぎないこと。',
+  '今日の一歩が、明日のあたりまえになる。',
+  '自分との約束を守れるやつは、強い。',
+  '数字は嘘をつかない。少しずつ上がってる。',
+  '朝のジムは、最高の自己投資。',
+  'やめる理由はいつでも作れる。でも今日は来た。',
+  '筋肉は、コツコツにしか応えない。',
+  '1年後の自分が、今日のあなたに感謝する。'
+];
+
+// ============ STORAGE ============
+const KEY = 'kodaily_v1';
+function defaultData(){ return { why:'', benchLog:[], checkins:[], version:2 }; }
+function load(){
+  try {
+    const d = Object.assign(defaultData(), JSON.parse(localStorage.getItem(KEY)) || {});
+    if(!Array.isArray(d.benchLog)) d.benchLog = [];
+    if(!Array.isArray(d.checkins)) d.checkins = [];
+    return d;
+  } catch(e){ return defaultData(); }
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+let state = load();
+
+// ============ DATE / PHRASE ============
+function iso(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function todayStr(){ return iso(new Date()); }
+function greeting(){ const h=new Date().getHours(); if(h<11) return 'おはよう'; if(h<18) return 'こんにちは'; return 'おつかれさま'; }
+function daySeed(s){ let h=0; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return h; }
+function todaysPhrase(){
+  const pool=PHRASES.slice();
+  if(state.why && state.why.trim()) pool.push(state.why.trim());
+  return pool[daySeed(todayStr()) % pool.length];
+}
+
+// ============ CALC ============
+function calcStreak(){
+  const ds=[...new Set(state.checkins)].sort();
+  if(!ds.length) return 0;
+  const today=new Date(todayStr());
+  const since=Math.round((today-new Date(ds[ds.length-1]))/86400000);
+  if(since>3) return 0;
+  let s=1;
+  for(let i=ds.length-1;i>0;i--){
+    const gap=Math.round((new Date(ds[i])-new Date(ds[i-1]))/86400000);
+    if(gap<=3) s++; else break;
+  }
+  return s;
+}
+function thisWeekCount(){
+  const now=new Date(); const ws=new Date(now);
+  ws.setDate(now.getDate()-now.getDay()); ws.setHours(0,0,0,0);
+  return [...new Set(state.checkins)].filter(d=> new Date(d)>=ws).length;
+}
+function e1rm(w,r){ if(!w||!r) return 0; if(r<=1) return w; return w*(1+r/30); }
+function sortedBench(){ return state.benchLog.slice().sort((a,b)=>a.date.localeCompare(b.date)); }
+function currentBench(){ const s=sortedBench(); return s.length ? s[s.length-1] : null; }
+
+// ============ RENDER ============
+function render(){
+  document.getElementById('greeting').textContent = greeting();
+  const d=new Date();
+  document.getElementById('date').textContent =
+    `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
+
+  document.getElementById('whyText').textContent = '「'+todaysPhrase()+'」';
+  document.getElementById('whyText').className = 'why-text';
+
+  const streak=calcStreak();
+  document.getElementById('streakNum').textContent=streak;
+  document.getElementById('streakFlame').style.opacity = streak>0 ? '1' : '0.35';
+  document.getElementById('streakLabel').textContent = streak>0 ? `習慣が続いています` : 'START YOUR STREAK';
+  document.getElementById('weekNum').textContent=thisWeekCount();
+  document.getElementById('totalNum').textContent=[...new Set(state.checkins)].length;
+
+  const done=state.checkins.includes(todayStr());
+  const btn=document.getElementById('checkinBtn');
+  const sub=document.getElementById('checkinSub');
+  if(done){
+    btn.classList.add('done');
+    btn.childNodes[0].nodeValue='✓ 今日は完了！';
+    sub.textContent='ナイス。また明日の朝に。';
+  } else {
+    btn.classList.remove('done');
+    btn.childNodes[0].nodeValue='今日のトレ、完了';
+    sub.textContent = streak>0 ? `タップで 🔥${streak+1}日目を記録` : 'タップして今日を記録';
+  }
+
+  const cb=currentBench();
+  const rm=cb ? e1rm(cb.weight,cb.reps) : 0;
+  const foot=document.getElementById('benchFoot');
+  const empty=document.getElementById('benchEmpty');
+  if(rm>0){
+    const pct=Math.min(100,(rm/100)*100);
+    const rem=Math.max(0,100-rm);
+    document.getElementById('benchRm').innerHTML=`推定1RM <b>${rm.toFixed(1)}</b>kg`;
+    document.getElementById('benchBar').style.width=pct+'%';
+    document.getElementById('benchPct').textContent=pct.toFixed(0)+'%';
+    document.getElementById('benchRem').textContent= rem>0 ? `あと ${rem.toFixed(1)}kg` : '🔥 100kg 達成圏！';
+    foot.style.display='flex';
+    empty.style.display='none';
+  } else {
+    document.getElementById('benchRm').textContent='GOAL 100kg';
+    document.getElementById('benchBar').style.width='0%';
+    foot.style.display='none';
+    empty.style.display='block';
+  }
+  renderBenchSpark();
+  renderCal();
+}
+
+function renderBenchSpark(){
+  const wrap=document.getElementById('benchSparkWrap');
+  const host=document.getElementById('benchSpark');
+  const log=sortedBench();
+  if(log.length < 2){
+    if(log.length === 1){
+      wrap.style.display='block';
+      host.innerHTML='<div class="spark-empty">あと1回ベンチを記録すると、伸びのグラフが出ます</div>';
+      document.getElementById('sparkHi').textContent='';
+      document.getElementById('sparkGain').textContent='';
+    } else { wrap.style.display='none'; }
+    return;
+  }
+  wrap.style.display='block';
+  const vals=log.map(r=>e1rm(r.weight,r.reps));
+  const W=320, H=46, pad=5;
+  const min=Math.min(...vals), max=Math.max(...vals);
+  const range=(max-min)||1;
+  const n=vals.length;
+  const xstep=(W-pad*2)/(n-1);
+  const pts=vals.map((v,i)=>{ const x=pad+i*xstep; const y=H-pad-((v-min)/range)*(H-pad*2); return [x,y]; });
+  const line=pts.map((p,i)=>(i===0?'M':'L')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  const area=line+` L ${pts[n-1][0].toFixed(1)} ${H} L ${pts[0][0].toFixed(1)} ${H} Z`;
+  const last=pts[n-1];
+  host.innerHTML=`
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:${H}px;display:block;">
+      <defs>
+        <linearGradient id="sparkLine" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="var(--accent-dim)"/>
+          <stop offset="100%" stop-color="var(--gold)"/>
+        </linearGradient>
+        <linearGradient id="sparkArea" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="rgba(var(--accent-rgb),0.24)"/>
+          <stop offset="100%" stop-color="rgba(var(--accent-rgb),0)"/>
+        </linearGradient>
+      </defs>
+      <path d="${area}" fill="url(#sparkArea)" stroke="none"/>
+      <path d="${line}" fill="none" stroke="url(#sparkLine)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="3.5" fill="var(--gold)"/>
+    </svg>`;
+  const gain=vals[n-1]-vals[0];
+  document.getElementById('sparkHi').textContent=`最高 ${max.toFixed(1)}kg`;
+  document.getElementById('sparkGain').textContent=`スタートから ${gain>=0?'+':''}${gain.toFixed(1)}kg`;
+}
+
+function renderCal(){
+  const grid=document.getElementById('calGrid');
+  const set=new Set(state.checkins);
+  const today=new Date(todayStr());
+  let html='';
+  for(let i=27;i>=0;i--){
+    const d=new Date(today); d.setDate(today.getDate()-i);
+    const ds=iso(d);
+    const cls=['cal-dot'];
+    if(set.has(ds)) cls.push('done');
+    if(ds===todayStr()) cls.push('today');
+    html+=`<div class="${cls.join(' ')}">${d.getDate()}</div>`;
+  }
+  grid.innerHTML=html;
+}
+
+// ============ HANDLERS ============
+function toggleToday(){
+  const t=todayStr();
+  const i=state.checkins.indexOf(t);
+  if(i>=0){ state.checkins.splice(i,1); save(); render(); toast('今日の記録を取り消しました'); }
+  else { state.checkins.push(t); save(); render(); toast('🔥 ナイス！今日も一歩前進'); }
+}
+
+function editWhy(){
+  openModal(`
+    <div class="modal-title">あなたの「続ける理由」</div>
+    <div class="m-lbl">設定すると、毎朝の「今日の一言」にあなたの言葉も混ざります</div>
+    <textarea id="m-why" class="modal-textarea" rows="3" placeholder="例：健康に、かっこよく。ベンチ100kg。">${escapeHtml(state.why)}</textarea>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">キャンセル</button>
+      <button class="btn btn-primary" onclick="saveWhy()">保存</button>
+    </div>
+  `);
+  setTimeout(()=>{ const el=document.getElementById('m-why'); if(el) el.focus(); }, 50);
+}
+function saveWhy(){
+  state.why=document.getElementById('m-why').value.trim();
+  save(); closeModal(); render(); toast('保存しました');
+}
+
+function editBench(){
+  const cb=currentBench();
+  openModal(`
+    <div class="modal-title">今日のベンチプレス</div>
+    <div class="m-lbl">最近あげられる「重さ × 回数」から推定1RM（最大1回挙上）を計算します</div>
+    <div class="modal-row">
+      <div style="flex:1;">
+        <div class="m-lbl">重量 (kg)</div>
+        <input id="m-bw" type="number" inputmode="decimal" step="2.5" class="modal-input" value="${cb?cb.weight:''}" placeholder="60">
+      </div>
+      <div style="flex:1;">
+        <div class="m-lbl">回数</div>
+        <input id="m-br" type="number" inputmode="numeric" class="modal-input" value="${cb?cb.reps:''}" placeholder="5">
+      </div>
+    </div>
+    <div class="m-lbl" style="margin-top:-4px;">記録するたび、推移グラフに点が増えます</div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">キャンセル</button>
+      <button class="btn btn-primary" onclick="saveBench()">記録する</button>
+    </div>
+  `);
+}
+function saveBench(){
+  const w=parseFloat(document.getElementById('m-bw').value);
+  const r=parseInt(document.getElementById('m-br').value);
+  if(isNaN(w)||isNaN(r)||w<=0||r<1){ toast('重量と回数を入れてください'); return; }
+  const t=todayStr();
+  state.benchLog=state.benchLog.filter(x=>x.date!==t);
+  state.benchLog.push({date:t,weight:w,reps:r});
+  save(); closeModal(); render(); toast('記録しました');
+}
+
+// ============ THEME ============
+function applyTheme(t){
+  if(t==='dark') document.documentElement.dataset.theme='dark';
+  else delete document.documentElement.dataset.theme;
+  document.getElementById('themeToggle').textContent = t==='dark' ? '☀' : '◐';
+}
+function toggleTheme(){
+  const now = document.documentElement.dataset.theme==='dark' ? 'light' : 'dark';
+  localStorage.setItem('kodaily_theme', now);
+  applyTheme(now);
+}
+
+// ============ MODAL / TOAST ============
+function openModal(html){
+  document.getElementById('modalBody').innerHTML=html;
+  document.getElementById('modalOverlay').classList.add('show');
+}
+function closeModal(){ document.getElementById('modalOverlay').classList.remove('show'); }
+let toastTimer=null;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'), 2200);
+}
+function escapeHtml(s){ return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+// ============ INIT ============
+applyTheme(localStorage.getItem('kodaily_theme') || 'light');
+render();
+</script>
+
+</body>
+</html>
